@@ -104,45 +104,44 @@
 
     <h2>Vacation Hours Forecaster</h2>
 
-    <label for="hireDate">Hire Date</label>
-    <input type="date" id="hireDate">
-
-    <label for="targetDate">Target Forecast Date</label>
-    <input type="date" id="targetDate">
+    <label for="currentTenure">Current Tenure (Years)</label>
+    <input type="number" id="currentTenure" placeholder="e.g., 2.455" step="0.001">
 
     <label for="currentHours">Current Vacation Balance (Hours)</label>
     <input type="number" id="currentHours" placeholder="e.g., 40" step="0.5">
 
-    <div id="errorMsg" class="error">Please enter valid dates and a positive balance.</div>
+    <label for="accrualRate">Accrual Rate (Hours per Pay Period)</label>
+    <input type="number" id="accrualRate" placeholder="e.g., 3.08" step="0.01">
+
+    <label for="payPeriods">Pay Periods Until Target Date</label>
+    <input type="number" id="payPeriods" placeholder="e.g., 10" step="1">
+
+    <label for="plannedHours">Planned Vacation Used (Hours)</label>
+    <input type="number" id="plannedHours" placeholder="e.g., 16" value="0" step="0.5">
+
+    <div id="errorMsg" class="error">Please enter valid positive numbers for all fields.</div>
 
     <button onclick="calculateVacation()">Calculate Forecast</button>
 
     <div id="resultBox" class="result-box">
-      <p><strong>Current Tenure:</strong> <span id="tenureOut">0.000</span> years</p>
-      <p><strong>Projected Balance:</strong> <span id="totalOut">0.00</span> hrs</p>
+      <p><strong>Current Tenure:</strong> <span id="tenureOut">0.000</span> yrs</p>
+      <p><strong>Accrued Hours:</strong> <span id="accruedOut">0</span> hrs</p>
+      <p><strong>Projected Balance:</strong> <span id="totalOut">0</span> hrs</p>
     </div>
   </div>
 
   <script>
     function calculateVacation() {
-      const hireVal = document.getElementById('hireDate').value;
-      const targetVal = document.getElementById('targetDate').value;
+      const tenure = parseFloat(document.getElementById('currentTenure').value);
       const current = parseFloat(document.getElementById('currentHours').value);
+      const rate = parseFloat(document.getElementById('accrualRate').value);
+      const periods = parseInt(document.getElementById('payPeriods').value, 10);
+      const planned = parseFloat(document.getElementById('plannedHours').value) || 0;
 
       const errorMsg = document.getElementById('errorMsg');
       const resultBox = document.getElementById('resultBox');
 
-      if (!hireVal || !targetVal || isNaN(current) || current < 0) {
-        errorMsg.style.display = 'block';
-        resultBox.style.display = 'none';
-        return;
-      }
-
-      const hireDate = new Date(hireVal);
-      const targetDate = new Date(targetVal);
-      const today = new Date();
-
-      if (targetDate < hireDate) {
+      if (isNaN(tenure) || isNaN(current) || isNaN(rate) || isNaN(periods) || tenure < 0 || current < 0 || rate < 0 || periods < 0 || planned < 0) {
         errorMsg.style.display = 'block';
         resultBox.style.display = 'none';
         return;
@@ -150,17 +149,11 @@
 
       errorMsg.style.display = 'none';
 
-      // Current tenure in years (to 3 decimal places)
-      const msPerYear = 1000 * 60 * 60 * 24 * 365.25;
-      const currentTenureYears = Math.max(0, (today - hireDate) / msPerYear);
+      const accrued = rate * periods;
+      const total = current + accrued - planned;
 
-      // Example accrual calculation based on tenure tiers
-      const weeksRemaining = Math.max(0, (targetDate - today) / (1000 * 60 * 60 * 24 * 7));
-      const annualRate = currentTenureYears >= 5 ? 120 : 80; // 3 weeks vs 2 weeks
-      const accrued = (annualRate / 52) * weeksRemaining;
-      const total = current + accrued;
-
-      document.getElementById('tenureOut').textContent = currentTenureYears.toFixed(3);
+      document.getElementById('tenureOut').textContent = tenure.toFixed(3);
+      document.getElementById('accruedOut').textContent = accrued.toFixed(2);
       document.getElementById('totalOut').textContent = total.toFixed(2);
       resultBox.style.display = 'block';
     }
