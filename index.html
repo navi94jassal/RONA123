@@ -1,92 +1,235 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
- <meta charset="UTF-8">
- <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>RONA - Employee Vacation Hours Forecaster</title>
- <style>
- body {
- font-family: system-ui, sans-serif;
- max-width: 460px;
- margin: 40px auto;
- padding: 20px;
- background: #f9fafb;
- }
- .card {
- background: white;
- padding: 24px;
- border-radius: 8px;
- box-shadow: 0 2px 8px rgba(0,0,0,0.1);
- border-top: 6px solid #e31837; /* RONA Red accent */
- }
- .brand-header {
- display: flex;
- align-items: center;
- justify-content: space-between;
- border-bottom: 1px solid #e5e7eb;
- padding-bottom: 12px;
- margin-bottom: 16px;
- }
- .brand-logo {
- font-size: 26px;
- font-weight: 900;
- letter-spacing: 1px;
- color: #e31837;
- margin: 0;
- }
- .brand-subtitle {
- font-size: 13px;
- font-weight: 600;
- color: #0046ad; /* RONA Blue accent */
- text-transform: uppercase;
- letter-spacing: 0.5px;
- }
- h2 {
- margin-top: 0;
- font-size: 20px;
- color: #111827;
- }
- label {
- display: block;
- margin-top: 14px;
- font-weight: 600;
- font-size: 14px;
- }
- input {
- width: 100%;
- padding: 10px;
- margin-top: 6px;
- border: 1px solid #ccc;
- border-radius: 4px;
- box-sizing: border-box;
- }
- button {
- width: 100%;
- padding: 12px;
- margin-top: 20px;
- background: #0046ad;
- color: white;
- border: none;
- border-radius: 4px;
- font-size: 16px;
- font-weight: 600;
- cursor: pointer;
- }
- button:hover {
- background: #003585;
- }
- .result-box {
- margin-top: 20px;
- padding: 15px;
- background: #eff6ff;
- border-left: 4px solid #0046ad;
- border-radius: 4px;
- }
- .result-box p {
- margin: 6px 0;
- }
- .error {
- color: #dc2626;
- font-size: 14px;
- margin-top: 10px;
- display: none
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RONA - Employee Vacation Hours Forecaster</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 460px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f9fafb;
+    }
+    .card {
+      background: white;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border-top: 6px solid #e31837; /* RONA Red accent */
+    }
+    .brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .brand-logo {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #e31837;
+      margin: 0;
+    }
+    .brand-subtitle {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0046ad; /* RONA Blue accent */
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+      color: #111827;
+    }
+    label {
+      display: block;
+      margin-top: 14px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 20px;
+      background: #0046ad;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #003585;
+    }
+    .result-box {
+      margin-top: 20px;
+      padding: 15px;
+      background: #eff6ff;
+      border-left: 4px solid #0046ad;
+      border-radius: 4px;
+    }
+    .result-box p {
+      margin: 6px 0;
+    }
+    .error {
+      color: #dc2626;
+      font-size: 14px;
+      margin-top: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="brand-header">
+    <span class="brand-logo">RONA</span>
+    <span class="brand-subtitle">HR &amp; Payroll Tools</span>
+  </div>
+
+  <h2>Vacation Hours Forecaster</h2>
+  
+  <label for="hireDate">Employee Hire Date</label>
+  <input type="date" id="hireDate">
+
+  <label for="currentHours">Current Vacation Balance (Hours)</label>
+  <input type="number" id="currentHours" value="40" min="0" step="0.5">
+
+  <label for="targetDate">Forecast Target Date</label>
+  <input type="date" id="targetDate">
+
+  <label for="plannedUse">Planned Vacation Used Before Target Date (Hours)</label>
+  <input type="number" id="plannedUse" value="0" min="0" step="0.5">
+
+  <p class="error" id="errorMsg">Please select valid dates, with a Target Date in the future.</p>
+
+  <button onclick="forecastVacation()">Calculate Forecast</button>
+
+  <div class="result-box" id="output" style="display:none;">
+    <p><strong>Current Tenure:</strong> <span id="currentTenureDisplay">0</span> years (<span id="currentTierDisplay">0</span> hrs/yr)</p>
+    <p><strong>Tenure on Target Date:</strong> <span id="futureTenureDisplay">0</span> years</p>
+    <p><strong>Bi-Weekly Paydays in Period:</strong> <span id="payPeriodsDisplay">0</span></p>
+    <p><strong>Hours Earned in Period:</strong> <span id="earnedDisplay">0</span> hrs</p>
+    <p style="font-size: 18px; margin-top: 10px;"><strong>Projected Balance:</strong> <span id="totalDisplay">0</span> hrs</p>
+  </div>
+</div>
+
+<script>
+  // Locked to Thursday, Nov 26, 2026 (accrues every 14 days automatically)
+  const ANCHOR_PAYDAY = new Date('2026-11-26T00:00:00');
+
+  function formatLocalDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function getExactTenureYears(hireDate, checkDate) {
+    let years = checkDate.getFullYear() - hireDate.getFullYear();
+    const monthDiff = checkDate.getMonth() - hireDate.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && checkDate.getDate() < hireDate.getDate())) {
+      years--;
+    }
+    return Math.max(0, years);
+  }
+
+  window.onload = function() {
+    const today = new Date();
+    const twoYearsAgo = new Date(today.getFullYear() - 2, today.getMonth(), today.getDate());
+    const sixMonthsAhead = new Date(today.getFullYear(), today.getMonth() + 6, today.getDate());
+
+    document.getElementById('hireDate').value = formatLocalDate(twoYearsAgo);
+    document.getElementById('targetDate').value = formatLocalDate(sixMonthsAhead);
+  };
+
+  function getAnnualHours(tenureInYears) {
+    if (tenureInYears < 3) return 80;
+    if (tenureInYears < 10) return 120;
+    if (tenureInYears < 20) return 160;
+    if (tenureInYears < 25) return 200;
+    return 240;
+  }
+
+  function forecastVacation() {
+    const hireInput = document.getElementById('hireDate').value;
+    const targetInput = document.getElementById('targetDate').value;
+    const currentHours = parseFloat(document.getElementById('currentHours').value) || 0;
+    const plannedUse = parseFloat(document.getElementById('plannedUse').value) || 0;
+    const errorMsg = document.getElementById('errorMsg');
+
+    if (!hireInput || !targetInput) {
+      errorMsg.style.display = 'block';
+      return;
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const hireDate = new Date(hireInput + 'T00:00:00');
+    const targetDate = new Date(targetInput + 'T00:00:00');
+
+    if (targetDate <= today || targetDate <= hireDate) {
+      errorMsg.style.display = 'block';
+      document.getElementById('output').style.display = 'none';
+      return;
+    }
+    errorMsg.style.display = 'none';
+
+    let nextPayday = new Date(ANCHOR_PAYDAY.getTime());
+
+    while (nextPayday <= today) {
+      nextPayday.setDate(nextPayday.getDate() + 14);
+    }
+    while (new Date(nextPayday.getFullYear(), nextPayday.getMonth(), nextPayday.getDate() - 14) > today) {
+      nextPayday.setDate(nextPayday.getDate() - 14);
+    }
+
+    let totalEarned = 0;
+    let payPeriodsCount = 0;
+    const PAY_PERIODS_PER_YEAR = 26;
+
+    let simPayday = new Date(nextPayday.getTime());
+
+    while (simPayday <= targetDate) {
+      if (simPayday >= hireDate) {
+        const tenureOnPayday = getExactTenureYears(hireDate, simPayday);
+        const annualAllowance = getAnnualHours(tenureOnPayday);
+        totalEarned += (annualAllowance / PAY_PERIODS_PER_YEAR);
+        payPeriodsCount++;
+      }
+      simPayday.setDate(simPayday.getDate() + 14);
+    }
+
+    const msPerYear = 1000 * 60 * 60 * 24 * 365.25;
+    const currentTenure = Math.max(0, (today - hireDate) / msPerYear);
+    const currentExactYears = getExactTenureYears(hireDate, today);
+    const futureTenure = (targetDate - hireDate) / msPerYear;
+    const projectedTotal = currentHours + totalEarned - plannedUse;
+
+    document.getElementById('currentTenureDisplay').innerText = currentTenure.toFixed(1);
+    document.getElementById('currentTierDisplay').innerText = getAnnualHours(currentExactYears);
+    document.getElementById('futureTenureDisplay').innerText = futureTenure.toFixed(1);
+    document.getElementById('payPeriodsDisplay').innerText = payPeriodsCount;
+    document.getElementById('earnedDisplay').innerText = totalEarned.toFixed(2);
+    document.getElementById('totalDisplay').innerText = projectedTotal.toFixed(2);
+    document.getElementById('output').style.display = 'block';
+  }
+</script>
+
+</body>
+</html>
